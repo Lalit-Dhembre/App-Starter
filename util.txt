@@ -1,0 +1,128 @@
+build.gradle.kts Project Level
+
+id("com.google.devtools.ksp") version "2.0.21-1.0.28" apply false
+id("com.google.dagger.hilt.android") version "2.52" apply false
+
+
+build.gradle.kts Module Level
+
+id("com.google.devtools.ksp") version "2.0.21-1.0.28"
+id("com.google.dagger.hilt.android")
+id("org.jetbrains.kotlin.plugin.serialization") version "2.1.10"
+
+
+//Dagger Hilt
+implementation("com.google.dagger:hilt-android:2.52")
+ksp("com.google.dagger:hilt-android-compiler:2.52")
+implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
+
+//Navigation
+implementation("androidx.navigation:navigation-compose:2.9.0")
+
+//Coil
+implementation("io.coil-kt.coil3:coil-compose:3.0.4")
+implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.4")
+
+//SplashScreen
+implementation("androidx.core:core-splashscreen:1.0.1")
+
+//Work
+implementation("androidx.work:work-runtime-ktx:2.10.1")
+
+//Exoplayer
+implementation("androidx.media3:media3-exoplayer:1.7.1")
+implementation("androidx.media3:media3-exoplayer-dash:1.7.1")
+implementation("androidx.media3:media3-ui:1.7.1")
+
+//Lottie
+implementation("com.airbnb.android:lottie-compose:6.3.0")
+
+//CameraX
+implementation("androidx.camera:camera-camera2:${camerax_version}")
+// If you want to additionally use the CameraX Lifecycle library
+implementation("androidx.camera:camera-lifecycle:${camerax_version}")
+// If you want to additionally use the CameraX VideoCapture library
+implementation("androidx.camera:camera-video:${camerax_version}")
+// If you want to additionally use the CameraX View class
+implementation("androidx.camera:camera-view:${camerax_version}")
+// If you want to additionally add CameraX ML Kit Vision Integration
+implementation("androidx.camera:camera-mlkit-vision:${camerax_version}")
+// If you want to additionally use the CameraX Extensions library
+implementation("androidx.camera:camera-extensions:${camerax_version}")
+
+//DATA-STORE
+implementation("androidx.datastore:datastore:1.1.2")
+implementation("androidx.datastore:datastore-preferences-android:1.1.2")
+
+//ROOM
+implementation("androidx.room:room-runtime:2.6.1")
+ksp("androidx.room:room-compiler:2.6.1")
+implementation("androidx.room:room-paging:2.6.1")
+implementation("androidx.room:room-ktx:2.6.1")
+
+//PERMISSIONS
+implementation("com.google.accompanist:accompanist-permissions:0.37.0")
+
+//SWIPE-ABLE
+implementation("me.saket.swipe:swipe:1.3.0")
+
+//Retrofit
+implementation("com.squareup.retrofit2:retrofit:2.11.0")
+implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+
+//Paging
+implementation("androidx.paging:paging-compose:3.3.4")
+
+//Serialization
+implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.0")
+
+
+
+
+
+Paging Template
+
+class Paging(
+    private val pagingService: PagingService,
+): PagingSource<Int, Data>() {
+    override fun getRefreshKey(state: PagingState<Int, Data>): Int? {
+        return state.anchorPosition
+    }
+
+    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Data> {
+        val currentOffset = params.key ?: 0
+        return try {
+            val response = pagingService.getItems(
+                offset = currentOffset
+            )
+            val endOfPaginationReached = response.data.isEmpty()
+            Log.d("OFFSET CHECKING",currentOffset.toString())
+            if(response.data.isNotEmpty()){
+                LoadResult.Page(
+                    data = response.data,
+                    prevKey = if(currentOffset == 0) null else currentOffset - 25,
+                    nextKey = if (endOfPaginationReached) null else currentOffset + 25
+                )
+            }
+            else{
+                LoadResult.Page(
+                    data = emptyList(),
+                    prevKey = null,
+                    nextKey = null
+                )
+            }
+        }catch (e: Exception){
+            LoadResult.Error(e)
+        }
+    }
+}
+
+
+Retrofit Service Template
+interface RetrofitService {
+
+    @GET("endpoint")
+    suspend fun getData(
+        @Query("access_key") access_key : String = API_KEY,
+    ): itemDTO
+}
